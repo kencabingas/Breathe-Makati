@@ -1,0 +1,1848 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Environmental Research Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #e3f2fd 0%, #f1f8e9 100%);
+            color: #2c3e50;
+            line-height: 1.6;
+            text-align: center;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(90deg, #2196f3 0%, #4caf50 50%, #ffeb3b 100%);
+            padding: 1rem 0;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 2rem;
+        }
+
+        .logo {
+            color: white;
+            font-size: 1.8rem;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+        }
+
+        .logo::before {
+            content: "";
+            margin-right: 0.5rem;
+            font-size: 2rem;
+        }
+
+        .nav-menu {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-item {
+            position: relative;
+            cursor: pointer;
+            padding: 0.8rem 1.5rem;
+            border-radius: 25px;
+            color: white;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .nav-item:hover, .nav-item.active {
+            background: rgba(255,255,255,0.3);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        /* Main Container */
+        .main-container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+
+        .content-section {
+            display: none;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        .content-section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Cards */
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.2);
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.15);
+        }
+
+        .card-title {
+            font-size: 1.8rem;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            justify-content: center;
+        }
+
+        /* Home Section */
+        .hero {
+            text-align: center;
+            padding: 3rem 0;
+            background: linear-gradient(135deg, rgba(33,150,243,0.1) 0%, rgba(76,175,80,0.1) 100%);
+            border-radius: 20px;
+            margin-bottom: 2rem;
+        }
+
+        .hero h1 {
+            font-size: 3rem;
+            color: #2196f3;
+            margin-bottom: 1rem;
+            font-weight: 300;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            color: #666;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .stat-card {
+            text-align: center;
+            padding: 1.5rem;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            border-left: 4px solid;
+        }
+
+        .stat-card:nth-child(1) { border-left-color: #2196f3; }
+        .stat-card:nth-child(2) { border-left-color: #4caf50; }
+        .stat-card:nth-child(3) { border-left-color: #ffeb3b; }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-card:nth-child(1) .stat-number { color: #2196f3; }
+        .stat-card:nth-child(2) .stat-number { color: #4caf50; }
+        .stat-card:nth-child(3) .stat-number { color: #f57f17; }
+
+        /* Map Section */
+        .dashboard-container {
+            display: flex;
+            gap: 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .map-section {
+            flex: 2;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            overflow: hidden;
+            position: relative;
+        }
+
+        .controls {
+            background: #f8f9fa;
+            padding: 1.5rem;
+            border-bottom: 2px solid #e9ecef;
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            text-align: left;
+        }
+
+        .control-group label {
+            font-weight: 600;
+            color: #495057;
+            font-size: 0.9rem;
+        }
+
+        select {
+            padding: 0.5rem 1rem;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            background: white;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        select:hover, select:focus {
+            border-color: #28a745;
+            outline: none;
+        }
+
+        .timeline-container {
+            padding: 1rem 1.5rem;
+            background: #f8f9fa;
+            border-bottom: 2px solid #e9ecef;
+        }
+
+        .timeline-slider {
+            width: 100%;
+            margin: 1rem 0;
+        }
+
+        .timeline-slider label {
+            font-weight: 600;
+            color: #495057;
+            margin-bottom: 1rem;
+            display: block;
+        }
+
+        .slider {
+            width: 100%;
+            height: 8px;
+            border-radius: 5px;
+            background: #ddd;
+            outline: none;
+            opacity: 0.8;
+            transition: opacity 0.2s;
+            cursor: pointer;
+        }
+
+        .slider:hover {
+            opacity: 1;
+        }
+
+        .slider::-webkit-slider-thumb {
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #28a745;
+            cursor: pointer;
+            border: 2px solid white;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+
+        .year-display {
+            text-align: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #2c5aa0;
+            margin: 0.5rem 0;
+        }
+
+        .map-display {
+            height: 500px;
+            position: relative;
+            overflow: hidden;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+        }
+
+        #google-map {
+            width: 100%;
+            height: 100%;
+            transition: all 0.3s ease;
+        }
+
+        .map-controls {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            z-index: 1000;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 10px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+
+        .coordinates-display {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            z-index: 1000;
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85rem;
+            min-width: 200px;
+        }
+
+        .coordinates-title {
+            font-weight: bold;
+            margin-bottom: 4px;
+            color: #ffc107;
+        }
+
+        .coordinate-item {
+            margin: 2px 0;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .pollution-color-guide {
+            position: absolute;
+            bottom: 10px;
+            left: 10px;
+            z-index: 1000;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 10px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+
+        .color-guide-title {
+            font-weight: bold;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+            color: #2c5aa0;
+        }
+
+        .color-guide-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 4px 0;
+            font-size: 0.8rem;
+        }
+
+        .color-indicator {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            border: 2px solid white;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+        }
+
+        .pollution-info-window {
+            max-width: 250px;
+            padding: 10px;
+        }
+
+        .info-title {
+            font-weight: bold;
+            color: #2c5aa0;
+            margin-bottom: 5px;
+            font-size: 16px;
+        }
+
+        .info-content {
+            font-size: 14px;
+            line-height: 1.4;
+        }
+
+        .pollution-value {
+            font-size: 18px;
+            font-weight: bold;
+            margin: 5px 0;
+        }
+
+        .pollution-level {
+            padding: 2px 8px;
+            border-radius: 4px;
+            color: white;
+            font-weight: bold;
+            font-size: 12px;
+        }
+
+        .level-low { background: #28a745; }
+        .level-moderate { background: #ffc107; color: #000; }
+        .level-high { background: #dc3545; }
+
+        .loading-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(255, 255, 255, 0.9);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            transition: opacity 0.3s ease;
+        }
+
+        .loading-overlay.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .loading-spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #2c5aa0;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .sidebar {
+            flex: 1;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        .chart-container {
+            background: #f8f9fa;
+            padding: 1.5rem;
+            border-radius: 12px;
+            border-left: 5px solid #28a745;
+        }
+
+        .chart-title {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #2c5aa0;
+            margin-bottom: 1rem;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .chart {
+            height: 200px;
+            position: relative;
+            background: white;
+            border-radius: 8px;
+            padding: 1rem;
+            border: 1px solid #dee2e6;
+        }
+
+        .bar-chart {
+            display: flex;
+            align-items: end;
+            justify-content: space-around;
+            height: 100%;
+            gap: 0.5rem;
+        }
+
+        .bar {
+            background: linear-gradient(to top, #dc3545, #28a745);
+            border-radius: 4px 4px 0 0;
+            min-width: 30px;
+            position: relative;
+            transition: all 0.5s ease;
+            cursor: pointer;
+        }
+
+        .bar:hover {
+            transform: scale(1.05);
+        }
+
+        .bar-label {
+            position: absolute;
+            bottom: -25px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.8rem;
+            font-weight: bold;
+            color: #495057;
+        }
+
+        .chart-legend {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-top: 1rem;
+            padding: 0.5rem;
+            background: rgba(255,255,255,0.8);
+            border-radius: 6px;
+        }
+
+        .chart-legend-item {
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+            font-size: 0.75rem;
+            color: #666;
+        }
+
+        .chart-legend-color {
+            width: 10px;
+            height: 10px;
+            border-radius: 2px;
+        }
+
+        .legend {
+            background: #e8f5e8;
+            padding: 1rem;
+            border-radius: 8px;
+            border-left: 4px solid #28a745;
+        }
+
+        .legend h3 {
+            color: #2c5aa0;
+            margin-bottom: 0.5rem;
+            font-size: 1.1rem;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin: 0.5rem 0;
+            font-size: 0.9rem;
+        }
+
+        .legend-color {
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+        }
+
+        .status-indicator {
+            background: #e3f2fd;
+            padding: 1rem;
+            border-radius: 8px;
+            text-align: center;
+            border: 2px solid #2196f3;
+            transition: all 0.3s ease;
+        }
+
+        .status-value {
+            font-size: 2rem;
+            font-weight: bold;
+            margin: 0.5rem 0;
+            transition: all 0.3s ease;
+        }
+
+        .status-label {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .pollution-level-low { color: #28a745; }
+        .pollution-level-moderate { color: #ffc107; }
+        .pollution-level-high { color: #dc3545; }
+
+        .hotspots-section {
+            background: #fff3cd;
+            padding: 1rem;
+            border-radius: 8px;
+            border-left: 4px solid #ffc107;
+        }
+
+        .hotspot-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.5rem;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .hotspot-item {
+            background: white;
+            padding: 0.8rem;
+            border-radius: 6px;
+            border: 1px solid #dee2e6;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .hotspot-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .hotspot-name {
+            font-weight: bold;
+            font-size: 0.85rem;
+            margin-bottom: 0.2rem;
+            color: #2c5aa0;
+        }
+
+        .hotspot-district {
+            font-size: 0.7rem;
+            color: #666;
+            margin-bottom: 0.3rem;
+        }
+
+        .hotspot-value {
+            font-size: 1rem;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+
+        .hotspot-indicator {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        /* Pulse animation for markers */
+        @keyframes pulse-marker {
+            0%, 100% { 
+                transform: scale(1); 
+                opacity: 0.8; 
+            }
+            50% { 
+                transform: scale(1.3); 
+                opacity: 1; 
+            }
+        }
+
+        .custom-marker {
+            animation: pulse-marker 2s ease-in-out infinite;
+        }
+
+        /* Pulse animation for high pollution dots */
+        @keyframes pulse-dot {
+            0%, 100% { 
+                transform: scale(1); 
+                opacity: 0.9; 
+            }
+            50% { 
+                transform: scale(1.2); 
+                opacity: 1; 
+            }
+        }
+
+        .pulse-animation {
+            animation: pulse-dot 2s ease-in-out infinite !important;
+        }
+
+        /* Ensure dots are always visible */
+        .leaflet-interactive {
+            cursor: pointer !important;
+        }
+
+        /* Responsive design */
+        @media (max-width: 1024px) {
+            .dashboard-container {
+                flex-direction: column;
+            }
+            
+            .hotspot-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+
+
+         /* Map Section 
+        
+
+        /* Team Section */
+        .team-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .team-member {
+            text-align: center;
+            padding: 2rem;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+        }
+
+        .team-member:hover {
+            transform: translateY(-10px);
+        }
+
+        .member-avatar {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, #2196f3, #4caf50);
+            margin: 0 auto 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            color: white;
+        }
+
+        .member-name {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #2196f3;
+            margin-bottom: 0.5rem;
+        }
+
+
+        .member-role {
+            color: #4caf50;
+            font-weight: 500;
+            margin-bottom: 1rem;
+        }
+
+        /* Data Sources */
+        .data-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .data-source {
+            text-align: left;
+            padding: 1.5rem;
+            background: white;
+            border-radius: 10px;
+            border-left: 4px solid #2196f3;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .data-source:nth-child(even) {
+            border-left-color: #4caf50;
+        }
+
+        .data-source h3 {
+            color: #2196f3;
+            margin-bottom: 0.5rem;
+        }
+
+        .data-source:nth-child(even) h3 {
+            color: #4caf50;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .nav-menu {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+
+            .nav-item {
+                padding: 0.5rem 1rem;
+                font-size: 0.9rem;
+            }
+
+            .hero h1 {
+                font-size: 2rem;
+            }
+
+            .main-container {
+                padding: 0 1rem;
+            }
+        }
+
+        
+
+        /* Interactive Elements */
+        .interactive-element {
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .interactive-element:hover {
+            transform: scale(1.02);
+        }
+
+        /* Loading Animation */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #2196f3;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="nav-container">
+            <div class="logo">Breathe Makati</div>
+            <nav>
+                <ul class="nav-menu">
+                    <li class="nav-item active" data-section="home">Home</li>
+                    <li class="nav-item" data-section="about">About</li>
+                    <li class="nav-item" data-section="map">Map</li>
+                    <li class="nav-item" data-section="findings">Findings</li>
+                    <li class="nav-item" data-section="team">Team</li>
+                    <li class="nav-item" data-section="data">Data Sources</li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main class="main-container">
+        <!-- Home Section -->
+        <section id="home" class="content-section active">
+
+           <div class="hero">
+                <h1 >Environmental Research Dashboard</h1>
+                <p>Advancing scientific understanding through comprehensive environmental monitoring and data analysis. Bridging academic research with public accessibility for a sustainable future.</p>
+            </div>
+
+        
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-number"></div>
+                    <div>Data Points Collected</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number"></div>
+                    <div>Active Monitoring Sites</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number"></div>
+                    <div>Data Accuracy Rate</div>
+                </div>
+            </div>
+           
+        </section>
+
+        <!-- About Section -->
+        <section id="about" class="content-section">
+            <div class="card">
+                <h2 class="card-title" style="color: #2196f3">Why Clean Air Counts?</h2>
+                <p>Air pollution has significant effects on public health, environment and overall quality of life. </p>
+            </div>
+
+            <div class="card">
+                <h2 class="card-title" style="color: #4caf50; margin-bottom: 0.5rem;">Mission</h2>
+                <p>To provide an interactive platform for tracking and understanding air quality in Makati</p>
+            </div>
+
+            <div class="card">
+                <h2 class="card-title" style="color: #ffeb3b; margin-bottom: 0.5rem;">Purpose </h2>
+                <p>To raise awareness, encourage data-driven actions, and promote a healthier environment for the Makati community and beyond.</p>
+            </div>
+
+            <div class="card">
+                <h2 class="card-title" style="color: #2196f3; margin-bottom: 0.5rem;">Community involvement  </h2>
+                <p>Encourage citizen reporting and participation in clean-air initiatives.</p>
+            </div>
+
+            <div class="card">
+                <h2 class="card-title" style="color: #4caf50; margin-bottom: 0.5rem;">Expand green spaces </h2>
+                <p>Parks and trees help reduce pollution and improve air quality.</p>
+            </div>
+
+            <div class="card">
+                <h2 class="card-title" style="color: #ffeb3b; margin-bottom: 0.5rem;">Target pollution hotspots </h2>
+                <p>Focus policies and solutions on traffic-heavy and industrial zones.</p>
+            </div>
+
+            <div class="card">
+                <h2 class="card-title" style="color: #2196f3; margin-bottom: 0.5rem;">Link to public health </h2>
+                <p>Air quality management reduces risks of asthma and respiratory illnesses.</p>
+            </div>
+
+            <div class="card">
+                <h2 class="card-title" style="color: #ffeb3b; margin-bottom: 0.5rem;">Adopt cleaner technologies </h2>
+                <p> Promote use of electric vehicles and renewable energy.</p>
+            </div>
+
+        </section>
+
+        <!-- Map Section -->
+
+        <section id="map" class="content-section">
+        <div class="dashboard-container">
+               
+
+        <div class="map-section">
+            <div class="controls">
+                <div class="control-group">
+                    <label for="pollutant-select">Pollutant Type:</label>
+                    <select id="pollutant-select">
+                        <option value="pm25">PM2.5</option>
+                        <option value="pm10">PM10</option>
+                        <option value="no2">NO₂</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="timeline-container">
+                <div class="timeline-slider">
+                    <label for="year-slider">Timeline (2020-2024):</label>
+                    <input type="range" min="2020" max="2024" value="2022" class="slider" id="year-slider">
+                    <div class="year-display" id="year-display">2022</div>
+                </div>
+            </div>
+
+            <div class="map-display">
+                <div id="google-map"></div>
+                <div class="loading-overlay" id="loading-overlay">
+                    <div class="loading-spinner"></div>
+                </div>
+                
+                
+                <div class="coordinates-display" id="coordinates-display">
+                    <div class="coordinates-title">Selected Location</div>
+                    <div id="coordinate-info">
+                        <div class="coordinate-item">
+                            <span>Lat:</span> <span id="selected-lat">14.5547</span>
+                        </div>
+                        <div class="coordinate-item">
+                            <span>Lng:</span> <span id="selected-lng">121.0244</span>
+                        </div>
+                        <div class="coordinate-item">
+                            <span>Area:</span> <span id="selected-area">Makati Center</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pollution-color-guide" id="color-guide">
+                    <div class="color-guide-title">Pollution Levels</div>
+                    <div class="color-guide-item">
+                        <div class="color-indicator" style="background: #28a745;"></div>
+                        <span id="guide-low">Low (0-25 μg/m³)</span>
+                    </div>
+                    <div class="color-guide-item">
+                        <div class="color-indicator" style="background: #ffc107;"></div>
+                        <span id="guide-moderate">Moderate (25-50 μg/m³)</span>
+                    </div>
+                    <div class="color-guide-item">
+                        <div class="color-indicator" style="background: #dc3545;"></div>
+                        <span id="guide-high">High (50+ μg/m³)</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="sidebar">
+            <div class="chart-container">
+                <div class="chart-title" id="chart-title">PM2.5 Levels (2022)</div>
+                <div class="chart">
+                    <div class="bar-chart" id="bar-chart"></div>
+                </div>
+                <div class="chart-legend" id="chart-legend">
+                    <div class="chart-legend-item">
+                        <div class="chart-legend-color" style="background: #28a745;"></div>
+                        <span>Low</span>
+                    </div>
+                    <div class="chart-legend-item">
+                        <div class="chart-legend-color" style="background: #ffc107;"></div>
+                        <span>Moderate</span>
+                    </div>
+                    <div class="chart-legend-item">
+                        <div class="chart-legend-color" style="background: #dc3545;"></div>
+                        <span>High</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="status-indicator">
+                <div class="status-value" id="current-level">45 μg/m³</div>
+                <div class="status-label" id="status-text">Average Level</div>
+                <div class="status-label pollution-level-moderate" id="status-description">Moderate Pollution</div>
+            </div>
+
+            <div class="legend">
+                <h3>Pollution Levels</h3>
+                <div class="legend-item">
+                    <div class="legend-color" style="background: #28a745;"></div>
+                    <span id="legend-low">Low (0-25 μg/m³)</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background: #ffc107;"></div>
+                    <span id="legend-moderate">Moderate (25-50 μg/m³)</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background: #dc3545;"></div>
+                    <span id="legend-high">High (50+ μg/m³)</span>
+                </div>
+            </div>
+
+            <div class="hotspots-section">
+                <h3 style="color: #2c5aa0; margin-bottom: 1rem;">📍 Pollution Hotspots</h3>
+                <div class="hotspot-grid" id="hotspot-grid">
+                    <!-- Hotspots will be populated by JavaScript -->
+                </div>
+            </div>
+        </div>
+    </div>
+ </div>
+        </section>
+        
+
+        <!-- Findings Section -->
+        <section id="findings" class="content-section">
+            <div class="card">
+                <h2 class="card-title" style="color: #2196f3">Key Findings & Reports</h2>
+                <p>What we learned from Makati’s Air Quality Data (2020 - 2024)</p>
+            </div>
+
+             <div class="card">
+                <h2 class="card-title" style="color: #ffeb3b">Encourage public awareness</h2>
+                <p>Educate citizens about air quality trends and health impacts.</p>
+            </div>
+
+             <div class="card">
+                <h2 class="card-title" style="color: #4caf50">Promote greener transportation</h2>
+                <p>Support biking, carpooling, and reduce emissions.</p>
+            </div>
+
+             <div class="card">
+                <h2 class="card-title" style="color: #2196f3">Regular monitoring & reporting</h2>
+                <p>Ensure data-driven decisions for cleaner air.</p>
+            </div>
+            
+
+            </div>
+        </section>
+
+        <!-- Team Section -->
+        <section id="team" class="content-section" >
+            <div class="card">
+                <h2 class="card-title" style="color: #4caf50">Research Team</h2>
+                <p>Our interdisciplinary team brings together expertise from environmental science, data analysis, public policy, and community engagement.</p>
+            </div>
+            
+            <div class="card">
+         <!--    <div class="member-avatar">👩‍🔬</div> -->
+               <div class="member-name">Leehan Angelie M. Tangente </div>
+                    <!--        <div class="member-role">02000389848</div> -->
+                    <p>tangente.389848@globalcity.sti.edu.ph</p>
+                    </div>
+
+            <div class="team-grid">
+                <div class="team-member interactive-element">
+<!--    <div class="member-avatar">👩‍🔬</div> -->
+                    <div class="member-name">Eanyll Glyan P. Anlap </div>
+                    <!--        <div class="member-role">02000389848</div> -->
+                    <p>anlap.407888@globalcity.sti.edu.ph</p>
+                </div>
+
+                <div class="team-member interactive-element">
+   <!--    <div class="member-avatar">👩‍🔬</div> -->
+                    <div class="member-name">Kurt Russel T. Tayag</div>
+                    <!--        <div class="member-role">02000389848</div> -->
+                    <p>tayag.383388@globalcity.sti.edu.ph</p>
+                </div>
+
+                <div class="team-member interactive-element">
+   <!--    <div class="member-avatar">👩‍🔬</div> -->
+                    <div class="member-name">Natasha Nicole C. Orlanda</div>
+                   <!--        <div class="member-role">02000389848</div> -->
+                    <p>orlanda.385253@globalcity.sti.edu.ph</p>
+                </div>
+
+                <div class="team-member interactive-element">
+   <!--    <div class="member-avatar">👩‍🔬</div> -->
+                    <div class="member-name">Chloe Krsna V. Olanda</div>
+                    <!--        <div class="member-role">02000389848</div> -->
+                    <p>olanda.411495@globalcity.sti.edu.ph</p>
+                </div>
+
+                <div class="team-member interactive-element">
+   <!--    <div class="member-avatar">👩‍🔬</div> -->
+                    <div class="member-name">Jaymiel Matthew B. Valderrama</div>
+                    <!--        <div class="member-role">02000389848</div> -->
+                    <p>valderrama.404019@globalcity.sti.edu.ph</p>
+                </div>
+
+                <div class="team-member interactive-element">
+   <!--    <div class="member-avatar">👩‍🔬</div> -->
+                    <div class="member-name">Regie F. Alderite</div>
+                    <!--        <div class="member-role">02000389848</div> -->
+                    <p>alderite.404659@globalcity.sti.edu.ph</p>
+                </div>
+                
+            </div>
+        </section>
+
+        <!-- Data Sources Section -->
+        <section id="data" class="content-section">
+            <div class="card">
+                <h2 class="card-title">Data Sources & References</h2>
+                <p>Our research integrates data from multiple authoritative sources to ensure comprehensive and reliable analysis. All data sources meet rigorous academic standards for peer-reviewed research.</p>
+            </div>
+
+            <div class="data-grid">
+                <div class="data-source">
+                    <h3>Environmental Protection Agency (EPA)</h3>
+                    <p><strong>Type:</strong> Air and Water Quality Monitoring Data</p>
+                    <p><strong>Coverage:</strong> Regional monitoring stations, continuous data collection</p>
+                    <p><strong>Update Frequency:</strong> Real-time to weekly updates</p>
+                </div>
+
+                <div class="data-source">
+                    <h3>National Weather Service</h3>
+                    <p><strong>Type:</strong> Meteorological Data</p>
+                    <p><strong>Coverage:</strong> Temperature, precipitation, wind patterns</p>
+                    <p><strong>Update Frequency:</strong> Hourly updates</p>
+                </div>
+
+                <div class="data-source">
+                    <h3>US Geological Survey (USGS)</h3>
+                    <p><strong>Type:</strong> Hydrological and Geological Data</p>
+                    <p><strong>Coverage:</strong> Water flow, groundwater levels, soil composition</p>
+                    <p><strong>Update Frequency:</strong> Daily to weekly updates</p>
+                </div>
+
+                <div class="data-source">
+                    <h3>NASA Earth Observing System</h3>
+                    <p><strong>Type:</strong> Satellite Environmental Data</p>
+                    <p><strong>Coverage:</strong> Global climate patterns, vegetation indices</p>
+                    <p><strong>Update Frequency:</strong> Weekly to monthly updates</p>
+                </div>
+
+                <div class="data-source">
+                    <h3>Peer-Reviewed Publications</h3>
+                    <p><strong>Type:</strong> Academic Research Literature</p>
+                    <p><strong>Coverage:</strong> Environmental Science, Ecology, Climate Studies</p>
+                    <p><strong>Update Frequency:</strong> Continuous literature review</p>
+                </div>
+
+                <div class="data-source">
+                    <h3>Community Citizen Science</h3>
+                    <p><strong>Type:</strong> Volunteer Monitoring Programs</p>
+                    <p><strong>Coverage:</strong> Local environmental observations, species counts</p>
+                    <p><strong>Update Frequency:</strong> Seasonal to annual data collection</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
+
+    <script>
+
+ // Navigation functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const navItems = document.querySelectorAll('.nav-item');
+            const sections = document.querySelectorAll('.content-section');
+
+            navItems.forEach(item => {
+                item.addEventListener('click', function() {
+                    const targetSection = this.getAttribute('data-section');
+                    
+                    // Remove active class from all nav items
+                    navItems.forEach(nav => nav.classList.remove('active'));
+                    // Add active class to clicked item
+                    this.classList.add('active');
+                    
+                    // Hide all sections
+                    sections.forEach(section => section.classList.remove('active'));
+                    // Show target section
+                    document.getElementById(targetSection).classList.add('active');
+                });
+            });
+        });
+
+    // Animate stats when page loads
+        window.addEventListener('load', animateStats);
+
+     // Add hover effects and interactions
+        document.querySelectorAll('.interactive-element').forEach(element => {
+            element.addEventListener('mouseenter', function() {
+                this.style.transform = 'scale(1.02)';
+            });
+            
+            element.addEventListener('mouseleave', function() {
+                this.style.transform = 'scale(1)';
+            });
+        });
+
+    // Animate stats on page load
+        function animateStats() {
+            const statNumbers = document.querySelectorAll('.stat-number');
+            const targets = ['0', '0', '0'];
+            
+            statNumbers.forEach((stat, index) => {
+                let current = 0;
+                const target = parseFloat(targets[index]);
+                const increment = target / 50;
+                
+                const timer = setInterval(() => {
+                    current += increment;
+                    if (current >= target) {
+                        current = target;
+                        clearInterval(timer);
+                    }
+                    
+                    if (index === 2) {
+                        stat.textContent = current.toFixed(1);
+                    } else {
+                        stat.textContent = Math.floor(current);
+                    }
+                }, 30);
+            });
+        }
+
+    // Map Section
+
+    // Sample data for different pollutants and years
+        const airQualityData = {
+            pm25: {
+                2020: { avg: 25, quarterly: [30, 20, 22, 28], status: 'Low', color: '#28a745' },
+                2021: { avg: 28, quarterly: [32, 24, 26, 30], status: 'Moderate', color: '#ffc107' },
+                2022: { avg: 45, quarterly: [40, 48, 47, 45], status: 'Moderate', color: '#ffc107' },
+                2023: { avg: 52, quarterly: [50, 55, 53, 48], status: 'High', color: '#dc3545' },
+                2024: { avg: 58, quarterly: [60, 56, 57, 59], status: 'High', color: '#dc3545' }
+            },
+            pm10: {
+                2020: { avg: 35, quarterly: [40, 30, 32, 38], status: 'Low', color: '#28a745' },
+                2021: { avg: 38, quarterly: [42, 34, 36, 40], status: 'Low', color: '#28a745' },
+                2022: { avg: 55, quarterly: [50, 58, 57, 55], status: 'Moderate', color: '#ffc107' },
+                2023: { avg: 62, quarterly: [60, 65, 63, 58], status: 'High', color: '#dc3545' },
+                2024: { avg: 68, quarterly: [70, 66, 67, 69], status: 'High', color: '#dc3545' }
+            },
+            no2: {
+                2020: { avg: 20, quarterly: [25, 15, 18, 22], status: 'Low', color: '#28a745' },
+                2021: { avg: 23, quarterly: [28, 18, 21, 25], status: 'Low', color: '#28a745' },
+                2022: { avg: 35, quarterly: [30, 38, 37, 35], status: 'Moderate', color: '#ffc107' },
+                2023: { avg: 42, quarterly: [40, 45, 43, 38], status: 'Moderate', color: '#ffc107' },
+                2024: { avg: 48, quarterly: [50, 46, 47, 49], status: 'High', color: '#dc3545' }
+            }
+        };
+
+         // Comprehensive Makati locations across all barangays and key areas
+        const makatiLocations = [
+            // Business Districts
+            { name: 'Ayala Triangle', lat: 14.5574, lng: 121.0267, district: 'Salcedo Village', type: 'Business', multiplier: 1.2 },
+            { name: 'Makati CBD Core', lat: 14.5555, lng: 121.0245, district: 'Salcedo Village', type: 'Business', multiplier: 1.4 },
+            { name: 'EDSA-Ayala Station', lat: 14.5553, lng: 121.0277, district: 'Salcedo Village', type: 'Transport', multiplier: 1.6 },
+            { name: 'Ortigas Extension', lat: 14.5789, lng: 121.0456, district: 'San Antonio', type: 'Business', multiplier: 1.3 },
+            
+            // Shopping Centers
+            { name: 'Greenbelt Mall', lat: 14.5531, lng: 121.0219, district: 'Salcedo Village', type: 'Commercial', multiplier: 1.3 },
+            { name: 'Glorietta', lat: 14.5502, lng: 121.0241, district: 'Salcedo Village', type: 'Commercial', multiplier: 1.3 },
+            { name: 'SM Makati', lat: 14.5489, lng: 121.0195, district: 'San Lorenzo Village', type: 'Commercial', multiplier: 1.2 },
+            { name: 'Century City Mall', lat: 14.5652, lng: 121.0414, district: 'Poblacion', type: 'Commercial', multiplier: 1.4 },
+            { name: 'Power Plant Mall', lat: 14.5656, lng: 121.0043, district: 'Rockwell', type: 'Commercial', multiplier: 1.0 },
+            { name: 'Landmark Makati', lat: 14.5495, lng: 121.0198, district: 'San Lorenzo Village', type: 'Commercial', multiplier: 1.1 },
+            
+            // Residential Villages
+            { name: 'Forbes Park', lat: 14.5428, lng: 121.0362, district: 'Forbes Park', type: 'Residential', multiplier: 0.7 },
+            { name: 'Dasmariñas Village', lat: 14.5398, lng: 121.0298, district: 'Dasmariñas Village', type: 'Residential', multiplier: 0.8 },
+            { name: 'Bel-Air Village', lat: 14.5687, lng: 121.0176, district: 'Bel-Air', type: 'Residential', multiplier: 0.8 },
+            { name: 'San Lorenzo Village', lat: 14.5467, lng: 121.0156, district: 'San Lorenzo Village', type: 'Residential', multiplier: 0.9 },
+            { name: 'Urdaneta Village', lat: 14.5512, lng: 121.0089, district: 'Urdaneta Village', type: 'Residential', multiplier: 0.9 },
+            { name: 'Magallanes Village', lat: 14.5378, lng: 121.0151, district: 'Magallanes', type: 'Residential', multiplier: 1.1 },
+            { name: 'La Paz', lat: 14.5723, lng: 121.0098, district: 'La Paz', type: 'Residential', multiplier: 1.0 },
+            
+            // Medical/Educational
+            { name: 'Makati Medical Center', lat: 14.5634, lng: 121.0294, district: 'Legazpi Village', type: 'Medical', multiplier: 1.1 },
+            { name: 'Asian Hospital', lat: 14.5398, lng: 121.0412, district: 'Guadalupe Nuevo', type: 'Medical', multiplier: 1.1 },
+            { name: 'De La Salle University', lat: 14.5648, lng: 121.0073, district: 'Malate Extension', type: 'Educational', multiplier: 1.0 },
+            { name: 'Assumption College', lat: 14.5589, lng: 121.0156, district: 'San Lorenzo Village', type: 'Educational', multiplier: 0.9 },
+            
+            // Transport Hubs
+            { name: 'Guadalupe MRT Station', lat: 14.5429, lng: 121.0447, district: 'Guadalupe Nuevo', type: 'Transport', multiplier: 1.5 },
+            { name: 'Buendia MRT Station', lat: 14.5387, lng: 121.0189, district: 'San Lorenzo Village', type: 'Transport', multiplier: 1.4 },
+            { name: 'Ayala MRT Station', lat: 14.5487, lng: 121.0278, district: 'Salcedo Village', type: 'Transport', multiplier: 1.5 },
+            
+            // Mixed Areas
+            { name: 'Poblacion District', lat: 14.5634, lng: 121.0389, district: 'Poblacion', type: 'Mixed', multiplier: 1.3 },
+            { name: 'Rockwell Center', lat: 14.5656, lng: 121.0043, district: 'Rockwell', type: 'Mixed', multiplier: 1.0 },
+            { name: 'Legazpi Village', lat: 14.5612, lng: 121.0234, district: 'Legazpi Village', type: 'Mixed', multiplier: 1.1 },
+            { name: 'Salcedo Village', lat: 14.5534, lng: 121.0223, district: 'Salcedo Village', type: 'Mixed', multiplier: 1.2 },
+            
+            // Industrial/High Traffic
+            { name: 'EDSA Buendia', lat: 14.5398, lng: 121.0234, district: 'San Lorenzo Village', type: 'Industrial', multiplier: 1.6 },
+            { name: 'South Luzon Expressway', lat: 14.5345, lng: 121.0123, district: 'Magallanes', type: 'Industrial', multiplier: 1.7 },
+            { name: 'Pasong Tamo Extension', lat: 14.5467, lng: 121.0412, district: 'Guadalupe Nuevo', type: 'Industrial', multiplier: 1.4 },
+            
+            // Outer Areas
+            { name: 'Cembo', lat: 14.5234, lng: 121.0456, district: 'Cembo', type: 'Residential', multiplier: 1.2 },
+            { name: 'West Rembo', lat: 14.5298, lng: 121.0389, district: 'West Rembo', type: 'Residential', multiplier: 1.1 },
+            { name: 'East Rembo', lat: 14.5267, lng: 121.0423, district: 'East Rembo', type: 'Residential', multiplier: 1.1 },
+            { name: 'Comembo', lat: 14.5156, lng: 121.0467, district: 'Comembo', type: 'Residential', multiplier: 1.3 },
+            { name: 'Pembo', lat: 14.5098, lng: 121.0445, district: 'Pembo', type: 'Residential', multiplier: 1.2 },
+            
+            // Additional Key Points
+            { name: 'Pasay Road', lat: 14.5445, lng: 121.0089, district: 'Urdaneta Village', type: 'Transport', multiplier: 1.3 },
+            { name: 'Jupiter Street', lat: 14.5598, lng: 121.0298, district: 'Bel-Air', type: 'Commercial', multiplier: 1.1 },
+            { name: 'Chino Roces Ave', lat: 14.5389, lng: 121.0267, district: 'San Lorenzo Village', type: 'Transport', multiplier: 1.4 }
+        ];
+
+        let map;
+        let markers = [];
+        let circles = [];
+        let isUpdating = false;
+
+        const pollutantSelect = document.getElementById('pollutant-select');
+        const yearSlider = document.getElementById('year-slider');
+        const yearDisplay = document.getElementById('year-display');
+        const chartTitle = document.getElementById('chart-title');
+        const barChart = document.getElementById('bar-chart');
+        const currentLevel = document.getElementById('current-level');
+        const statusDescription = document.getElementById('status-description');
+        const loadingOverlay = document.getElementById('loading-overlay');
+        const hotspotGrid = document.getElementById('hotspot-grid');
+        const legendLow = document.getElementById('legend-low');
+        const legendModerate = document.getElementById('legend-moderate');
+        const legendHigh = document.getElementById('legend-high');
+        const coordinatesDisplay = document.getElementById('coordinates-display');
+        const selectedLat = document.getElementById('selected-lat');
+        const selectedLng = document.getElementById('selected-lng');
+        const selectedArea = document.getElementById('selected-area');
+        const guideLow = document.getElementById('guide-low');
+        const guideModerate = document.getElementById('guide-moderate');
+        const guideHigh = document.getElementById('guide-high');
+
+        function getPollutantUnit(pollutant) {
+            return pollutant === 'no2' ? 'ppb' : 'μg/m³';
+        }
+
+        function getPollutionLevel(value, pollutant) {
+            if (pollutant === 'no2') {
+                if (value <= 25) return { level: 'Low', class: 'pollution-level-low' };
+                if (value <= 40) return { level: 'Moderate', class: 'pollution-level-moderate' };
+                return { level: 'High', class: 'pollution-level-high' };
+            } else {
+                if (value <= 25) return { level: 'Low', class: 'pollution-level-low' };
+                if (value <= 50) return { level: 'Moderate', class: 'pollution-level-moderate' };
+                return { level: 'High', class: 'pollution-level-high' };
+            }
+        }
+
+        function getMarkerColor(value, pollutant) {
+            const level = getPollutionLevel(value, pollutant);
+            if (level.level === 'Low') return '#28a745';
+            if (level.level === 'Moderate') return '#ffc107';
+            return '#dc3545';
+        }
+
+        function createCustomIcon(color, size = 1, type = 'default') {
+            const typeEmojis = {
+                'Business': '🏢',
+                'Commercial': '🏪',
+                'Residential': '🏠',
+                'Transport': '🚇',
+                'Medical': '🏥',
+                'Educational': '🏫',
+                'Industrial': '🏭',
+                'Mixed': '🏘️',
+                'default': '📍'
+            };
+
+            return L.divIcon({
+                className: 'custom-marker',
+                html: `<div style="
+                    background-color: ${color};
+                    width: ${12 * size}px;
+                    height: ${12 * size}px;
+                    border: 2px solid white;
+                    border-radius: 50%;
+                    box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    font-size: ${6 * size}px;
+                ">${typeEmojis[type] || typeEmojis.default}</div>`,
+                iconSize: [16 * size, 16 * size],
+                iconAnchor: [8 * size, 8 * size]
+            });
+        }
+
+        function createInfoWindowContent(location, pollutantValue, unit, level, year) {
+            return `
+                <div class="pollution-info-window">
+                    <div class="info-title">${location.name}</div>
+                    <div class="info-content">
+                        <strong>District:</strong> ${location.district}<br>
+                        <strong>Type:</strong> ${location.type}<br>
+                        <strong>Year:</strong> ${year}<br>
+                        <div class="pollution-value" style="color: ${getMarkerColor(pollutantValue, pollutantSelect.value)}">
+                            ${pollutantValue} ${unit}
+                        </div>
+                        <span class="pollution-level level-${level.level.toLowerCase()}">${level.level} Pollution</span>
+                    </div>
+                </div>
+            `;
+        }
+
+        function updateLegendLabels(pollutant) {
+            const unit = getPollutantUnit(pollutant);
+            if (pollutant === 'no2') {
+                legendLow.textContent = `Low (0-25 ${unit})`;
+                legendModerate.textContent = `Moderate (25-40 ${unit})`;
+                legendHigh.textContent = `High (40+ ${unit})`;
+                // Update map color guide
+                guideLow.textContent = `Low (0-25 ${unit})`;
+                guideModerate.textContent = `Moderate (25-40 ${unit})`;
+                guideHigh.textContent = `High (40+ ${unit})`;
+            } else {
+                legendLow.textContent = `Low (0-25 ${unit})`;
+                legendModerate.textContent = `Moderate (25-50 ${unit})`;
+                legendHigh.textContent = `High (50+ ${unit})`;
+                // Update map color guide
+                guideLow.textContent = `Low (0-25 ${unit})`;
+                guideModerate.textContent = `Moderate (25-50 ${unit})`;
+                guideHigh.textContent = `High (50+ ${unit})`;
+            }
+        }
+
+        function updateCoordinateDisplay(location, pollutantValue, unit, level) {
+            selectedLat.textContent = location.lat.toFixed(4);
+            selectedLng.textContent = location.lng.toFixed(4);
+            selectedArea.textContent = location.name;
+            
+            // Add pollution info to coordinate display
+            const coordinateInfo = document.getElementById('coordinate-info');
+            
+            // Remove existing pollution info if any
+            const existingPollutionInfo = coordinateInfo.querySelector('.pollution-info');
+            if (existingPollutionInfo) {
+                existingPollutionInfo.remove();
+            }
+            
+            // Add new pollution info
+            const pollutionInfo = document.createElement('div');
+            pollutionInfo.className = 'pollution-info';
+            pollutionInfo.innerHTML = `
+                <div class="coordinate-item" style="border-top: 1px solid #555; padding-top: 4px; margin-top: 4px;">
+                    <span>Level:</span> <span style="color: ${getMarkerColor(pollutantValue, pollutantSelect.value)}; font-weight: bold;">${pollutantValue} ${unit}</span>
+                </div>
+                <div class="coordinate-item">
+                    <span>Status:</span> <span style="color: ${getMarkerColor(pollutantValue, pollutantSelect.value)}; font-weight: bold;">${level.level}</span>
+                </div>
+            `;
+            coordinateInfo.appendChild(pollutionInfo);
+            
+            // Highlight the coordinate display
+            coordinatesDisplay.style.border = `2px solid ${getMarkerColor(pollutantValue, pollutantSelect.value)}`;
+            coordinatesDisplay.style.boxShadow = `0 0 15px ${getMarkerColor(pollutantValue, pollutantSelect.value)}40`;
+            
+            setTimeout(() => {
+                coordinatesDisplay.style.border = 'none';
+                coordinatesDisplay.style.boxShadow = '0 2px 10px rgba(0,0,0,0.2)';
+            }, 3000);
+        }
+
+        function updateHotspots() {
+            const pollutant = pollutantSelect.value;
+            const year = parseInt(yearSlider.value);
+            const data = airQualityData[pollutant][year];
+            const unit = getPollutantUnit(pollutant);
+
+            // Get all locations with pollution values
+            const hotspotsData = makatiLocations
+                .map(location => ({
+                    ...location,
+                    value: Math.round(data.avg * location.multiplier)
+                }))
+                .sort((a, b) => b.value - a.value)
+                .slice(0, 12); // Show top 12 hotspots
+
+            hotspotGrid.innerHTML = '';
+            
+            hotspotsData.forEach(hotspot => {
+                const level = getPollutionLevel(hotspot.value, pollutant);
+                const color = getMarkerColor(hotspot.value, pollutant);
+                
+                const hotspotItem = document.createElement('div');
+                hotspotItem.className = 'hotspot-item';
+                hotspotItem.innerHTML = `
+                    <div class="hotspot-name">${hotspot.name}</div>
+                    <div class="hotspot-district">${hotspot.district} • ${hotspot.type}</div>
+                    <div class="hotspot-value">
+                        <div class="hotspot-indicator" style="background: ${color}"></div>
+                        ${hotspot.value} ${unit}
+                    </div>
+                `;
+                
+                // Add click event to focus on this location on the map
+                hotspotItem.addEventListener('click', () => {
+                    if (map) {
+                        const level = getPollutionLevel(hotspot.value, pollutant);
+                        updateCoordinateDisplay(hotspot, hotspot.value, unit, level);
+                        map.setView([hotspot.lat, hotspot.lng], 16);
+                        
+                        // Find and open the corresponding marker popup
+                        markers.forEach(marker => {
+                            const markerLatLng = marker.getLatLng();
+                            if (Math.abs(markerLatLng.lat - hotspot.lat) < 0.001 && 
+                                Math.abs(markerLatLng.lng - hotspot.lng) < 0.001) {
+                                marker.openPopup();
+                                
+                                // Highlight the selected marker
+                                setTimeout(() => {
+                                    const markerElement = marker.getElement();
+                                    if (markerElement) {
+                                        markerElement.style.transform = 'scale(2)';
+                                        markerElement.style.zIndex = '1000';
+                                        markerElement.style.filter = 'drop-shadow(0 0 20px rgba(255,255,0,0.8))';
+                                        
+                                        setTimeout(() => {
+                                            markerElement.style.transform = 'scale(1)';
+                                            markerElement.style.zIndex = 'auto';
+                                            markerElement.style.filter = 'none';
+                                        }, 2000);
+                                    }
+                                }, 500);
+                            }
+                        });
+                    }
+                });
+                
+                hotspotGrid.appendChild(hotspotItem);
+            });
+        }
+
+        function initMap() {
+            console.log('Initializing map...');
+            
+            // Initialize Leaflet map centered on Makati City
+            map = L.map('google-map').setView([14.5547, 121.0244], 12);
+
+            // Add OpenStreetMap tiles
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '© OpenStreetMap contributors',
+                maxZoom: 18
+            }).addTo(map);
+
+            console.log('Map tiles loaded');
+
+            // Wait for map to be ready, then create dots
+            setTimeout(() => {
+                loadingOverlay.classList.add('hidden');
+                console.log('Loading overlay hidden');
+                
+                // Create initial dots
+                createPollutionDots();
+                
+                // Fit map to show all dots
+                setTimeout(() => {
+                    if (circles.length > 0) {
+                        console.log('Fitting map bounds to show all dots');
+                        const group = new L.featureGroup(circles);
+                        map.fitBounds(group.getBounds().pad(0.1));
+                    }
+                }, 500);
+                
+                // Update other components
+                updateChart();
+                updateHotspots();
+                updateLegendLabels(pollutantSelect.value);
+                
+            }, 1500);
+        }
+
+        function clearMarkers() {
+            markers.forEach(marker => {
+                map.removeLayer(marker);
+            });
+            markers = [];
+            
+            circles.forEach(circle => {
+                map.removeLayer(circle);
+            });
+            circles = [];
+        }
+
+        function createPollutionDots() {
+            if (!map) {
+                console.error('Map not initialized');
+                return;
+            }
+            
+            const pollutant = pollutantSelect.value;
+            const year = parseInt(yearSlider.value);
+            const data = airQualityData[pollutant][year];
+            const unit = getPollutantUnit(pollutant);
+
+            clearMarkers();
+
+            console.log(`Creating dots for ${makatiLocations.length} locations in ${year} for ${pollutant}`);
+            console.log('Map center:', map.getCenter());
+            console.log('Map zoom:', map.getZoom());
+
+            let dotsCreated = 0;
+            let highPollution = 0;
+            let moderatePollution = 0;
+            let lowPollution = 0;
+
+            makatiLocations.forEach((location, index) => {
+                const adjustedValue = Math.round(data.avg * location.multiplier);
+                const level = getPollutionLevel(adjustedValue, pollutant);
+                const color = getMarkerColor(adjustedValue, pollutant);
+
+                // Count pollution levels
+                if (level.level === 'High') highPollution++;
+                else if (level.level === 'Moderate') moderatePollution++;
+                else lowPollution++;
+
+                // Create EXTRA large dots for guaranteed visibility
+                let dotSize = 30; // Start with very large size
+                if (level.level === 'High') {
+                    dotSize = 40;
+                } else if (level.level === 'Moderate') {
+                    dotSize = 35;
+                } else {
+                    dotSize = 30;
+                }
+                
+                console.log(`Creating dot ${index + 1}: ${location.name} at [${location.lat}, ${location.lng}] - ${color} - ${dotSize}px`);
+                
+                // Create the dot using circleMarker
+                const dot = L.circleMarker([location.lat, location.lng], {
+                    radius: dotSize,
+                    fillColor: color,
+                    color: '#000000', // Black border
+                    weight: 5, // Thick border
+                    opacity: 1,
+                    fillOpacity: 0.9
+                });
+
+                // Add to map immediately
+                try {
+                    dot.addTo(map);
+                    dotsCreated++;
+                    console.log(`✓ Dot ${index + 1} added successfully`);
+                } catch (error) {
+                    console.error(`✗ Failed to add dot ${index + 1}:`, error);
+                }
+
+                // Create popup
+                const popupContent = `
+                    <div style="padding: 10px;">
+                        <h3 style="margin: 0; color: ${color};">${location.name}</h3>
+                        <p><strong>Location #${index + 1}</strong><br>
+                        <strong>Coordinates:</strong> ${location.lat}, ${location.lng}<br>
+                        <strong>District:</strong> ${location.district}<br>
+                        <strong>Type:</strong> ${location.type}<br>
+                        <strong>Year:</strong> ${year}<br>
+                        <strong>Pollution:</strong> <span style="color: ${color}; font-size: 18px; font-weight: bold;">${adjustedValue} ${unit}</span><br>
+                        <strong>Level:</strong> <span style="color: ${color}; font-weight: bold;">${level.level}</span></p>
+                    </div>
+                `;
+                
+                dot.bindPopup(popupContent);
+                
+                // Add click event
+                dot.on('click', function(e) {
+                    console.log(`Clicked on ${location.name}: ${adjustedValue} ${unit}`);
+                    updateCoordinateDisplay(location, adjustedValue, unit, level);
+                });
+
+                // Add hover effects
+                dot.on('mouseover', function(e) {
+                    console.log(`Hovering over ${location.name}`);
+                    this.setStyle({
+                        radius: dotSize + 15,
+                        weight: 8,
+                        fillOpacity: 1
+                    });
+                });
+
+                dot.on('mouseout', function(e) {
+                    this.setStyle({
+                        radius: dotSize,
+                        weight: 5,
+                        fillOpacity: 0.9
+                    });
+                });
+
+                // Store in circles array
+                circles.push(dot);
+            });
+
+            console.log(`✓ SUMMARY: Created ${dotsCreated} dots total`);
+            console.log(`✓ Pollution breakdown: ${highPollution} high, ${moderatePollution} moderate, ${lowPollution} low`);
+            console.log(`✓ Circles array has ${circles.length} items`);
+            console.log(`✓ All dots should now be visible on the map!`);
+            
+            // Force map refresh
+            setTimeout(() => {
+                map.invalidateSize();
+                console.log('Map size invalidated to force refresh');
+            }, 100);
+        }
+
+        function updateMapMarkers() {
+            createPollutionDots();
+        }
+
+        function updateChart() {
+            const pollutant = pollutantSelect.value;
+            const year = parseInt(yearSlider.value);
+            const data = airQualityData[pollutant][year];
+            const unit = getPollutantUnit(pollutant);
+
+            // Update chart title with animation
+            chartTitle.style.opacity = '0.5';
+            setTimeout(() => {
+                chartTitle.textContent = `${pollutant.toUpperCase()} Levels (${year})`;
+                chartTitle.style.opacity = '1';
+            }, 150);
+
+            // Update current level display
+            currentLevel.style.transform = 'scale(0.9)';
+            setTimeout(() => {
+                currentLevel.textContent = `${data.avg} ${unit}`;
+                currentLevel.style.transform = 'scale(1)';
+            }, 150);
+
+            // Update status
+            const pollutionInfo = getPollutionLevel(data.avg, pollutant);
+            statusDescription.textContent = `${pollutionInfo.level} Pollution`;
+            statusDescription.className = `status-label ${pollutionInfo.class}`;
+
+            // Update bar chart with animation
+            barChart.style.opacity = '0.5';
+            setTimeout(() => {
+                barChart.innerHTML = '';
+                const maxValue = Math.max(...data.quarterly);
+                
+                data.quarterly.forEach((value, index) => {
+                    const bar = document.createElement('div');
+                    bar.className = 'bar';
+                    bar.style.height = `${(value / maxValue) * 80}%`;
+                    bar.style.backgroundColor = data.color;
+                    bar.style.transform = 'scaleY(0)';
+                    
+                    const label = document.createElement('div');
+                    label.className = 'bar-label';
+                    label.textContent = `Q${index + 1}`;
+                    bar.appendChild(label);
+                    
+                    bar.title = `Q${index + 1}: ${value} ${unit}`;
+                    barChart.appendChild(bar);
+                    
+                    // Animate bars appearing
+                    setTimeout(() => {
+                        bar.style.transform = 'scaleY(1)';
+                    }, index * 100);
+                });
+                
+                barChart.style.opacity = '1';
+            }, 150);
+        }
+
+        function updateAllComponents() {
+            if (isUpdating) return;
+            
+            isUpdating = true;
+            console.log(`Updating all components for year ${yearSlider.value} and pollutant ${pollutantSelect.value}`);
+            
+            // Update year display immediately
+            yearDisplay.textContent = yearSlider.value;
+            
+            // Add subtle transition effect
+            const mapElement = document.getElementById('google-map');
+            mapElement.style.filter = 'brightness(0.8)';
+            
+            // Update all components
+            updateLegendLabels(pollutantSelect.value);
+            updateChart();
+            createPollutionDots(); // This creates the 37 colored dots
+            updateHotspots();
+            
+            setTimeout(() => {
+                mapElement.style.filter = 'brightness(1)';
+                isUpdating = false;
+                console.log('Component update complete');
+            }, 300);
+        }
+
+        // Event listeners with better debugging
+        pollutantSelect.addEventListener('change', () => {
+            console.log(`Pollutant changed to: ${pollutantSelect.value}`);
+            updateAllComponents();
+        });
+
+        yearSlider.addEventListener('input', () => {
+            // Update year display immediately for smooth feedback
+            yearDisplay.textContent = yearSlider.value;
+            console.log(`Year slider moved to: ${yearSlider.value}`);
+        });
+
+        // Debounce the actual update to prevent too many rapid changes
+        let updateTimeout;
+        yearSlider.addEventListener('input', () => {
+            clearTimeout(updateTimeout);
+            updateTimeout = setTimeout(() => {
+                console.log(`Timeline update triggered for year: ${yearSlider.value}`);
+                updateAllComponents();
+            }, 200);
+        });
+
+        // Initialize everything when DOM is ready
+        document.addEventListener('DOMContentLoaded', function() {
+            initMap();
+        });
+
+        // Add bar chart interactivity
+        document.addEventListener('click', function(e) {
+            if (e.target.classList.contains('bar')) {
+                const quarter = e.target.querySelector('.bar-label').textContent;
+                const pollutant = pollutantSelect.value;
+                const year = parseInt(yearSlider.value);
+                const data = airQualityData[pollutant][year];
+                const quarterIndex = parseInt(quarter.replace('Q', '')) - 1;
+                const value = data.quarterly[quarterIndex];
+                const unit = getPollutantUnit(pollutant);
+                
+                alert(`${quarter} ${year}\n${pollutant.toUpperCase()}: ${value} ${unit}`);
+            }
+        });
+
+    </script>
+</body>
+</html>
